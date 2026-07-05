@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Flask Геометрический Кликер</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 60px;
+            background-color: #f4f4f9;
+        }
+        #click-btn {
+            padding: 20px 40px;
+            font-size: 24px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+        #click-btn:active {
+            transform: scale(0.98);
+        }
+        h1 {
+            font-size: 48px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        h3 {
+            color: #666;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+        .menu-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: inline-block;
+            min-width: 300px;
+        }
+        .menu-btn {
+            display: block;
+            width: 220px;
+            padding: 15px;
+            margin: 15px auto;
+            font-size: 18px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            transition: background 0.2s;
+        }
+        .btn-continue { background-color: #28a745; }
+        .btn-continue:hover { background-color: #218838; }
+        .btn-new { background-color: #dc3545; }
+        .btn-new:hover { background-color: #c82333; }
+
+        .btn-menu-back {
+            background-color: #6c757d;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            margin-top: 25px;
+        }
+        .btn-menu-back:hover { background-color: #5a6268; }
+
+        .shop-container {
+            margin-top: 30px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            min-width: 280px;
+        }
+        .btn-upgrade {
+            background-color: #ffc107;
+            color: #212529;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-upgrade:hover { background-color: #e0a800; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="main-menu" class="menu-container">
+        <h2>Главное меню</h2>
+        <h3>Ваш рекорд: <span id="menu-high-score">{{ high_score }}</span> 🏆</h3>
+        <button id="continue-btn" class="menu-btn btn-continue">Продолжить</button>
+        <button id="new-game-btn" class="menu-btn btn-new">Новая игра</button>
+    </div>
+
+    <div id="game-interface" class="hidden">
+        <h1>Кликов: <span id="counter">{{ clicks }}</span></h1>
+        <p style="color: #666; margin: 5px 0;">Сила клика: +<span id="click-power">{{ click_power }}</span></p>
+        <p style="color: #888; margin: 5px 0 20px 0;">Рекорд сессии: <span id="game-high-score">{{ high_score }}</span> 🏆</p>
+
+        <button id="click-btn">Кликни меня</button>
+
+        <br>
+        <div class="shop-container">
+            <p style="margin-top:0;"><b>Улучшение клика:</b></p>
+            <button id="upgrade-btn" class="btn-upgrade">
+                Купить (+<span id="power-gain">{{ power_gain }}</span> к клику)
+            </button>
+            <p style="color: #555; font-size: 14px; margin-bottom:0;">
+                Цена: <span id="upgrade-cost">{{ upgrade_cost }}</span> кликов
+            </p>
+        </div>
+
+        <br>
+        <button id="back-to-menu-btn" class="btn-menu-back">Выйти в меню</button>
+    </div>
+
+    <script>
+        const mainMenu = document.getElementById('main-menu');
+        const gameInterface = document.getElementById('game-interface');
+        const counter = document.getElementById('counter');
+        const clickPowerText = document.getElementById('click-power');
+        const menuHighScore = document.getElementById('menu-high-score');
+        const gameHighScore = document.getElementById('game-high-score');
+
+        const upgradeBtn = document.getElementById('upgrade-btn');
+        const powerGainText = document.getElementById('power-gain');
+        const upgradeCostText = document.getElementById('upgrade-cost');
+
+        function updateInterface(data) {
+            counter.innerText = data.clicks;
+            if (data.high_score !== undefined) {
+                menuHighScore.innerText = data.high_score;
+                gameHighScore.innerText = data.high_score;
+            }
+            if (data.click_power !== undefined) clickPowerText.innerText = data.click_power;
+            if (data.next_power_gain !== undefined) powerGainText.innerText = data.next_power_gain;
+            if (data.next_upgrade_cost !== undefined) upgradeCostText.innerText = data.next_upgrade_cost;
+        }
+
+        document.getElementById('continue-btn').addEventListener('click', () => {
+            mainMenu.classList.add('hidden');
+            gameInterface.classList.remove('hidden');
+        });
+
+        document.getElementById('new-game-btn').addEventListener('click', () => {
+            fetch('/reset', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    updateInterface(data);
+                    mainMenu.classList.add('hidden');
+                    gameInterface.classList.remove('hidden');
+                })
+                .catch(error => console.error(error));
+        });
+
+        document.getElementById('back-to-menu-btn').addEventListener('click', () => {
+            gameInterface.classList.add('hidden');
+            mainMenu.classList.remove('hidden');
+        });
+
+        document.getElementById('click-btn').addEventListener('click', function() {
+            fetch('/click', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => updateInterface(data))
+            .catch(error => console.error(error));
+        });
+
+        upgradeBtn.addEventListener('click', () => {
+            fetch('/upgrade', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateInterface(data);
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => console.error(error));
+        });
+    </script>
+</body>
+</html>
