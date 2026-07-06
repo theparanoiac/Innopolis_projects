@@ -1,24 +1,4 @@
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}
-.user-menu a {
-    margin-left: 15px;
-    color: #2b6e2b;
-    text-decoration: none;
-}
-.user-menu a:hover {
-    text-decoration: underline;
-}
-input, select {
-    width: 100%;
-    padding: 10px;
-    margin: 8px 0;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-}
+/* ----- Общие стили ----- */
 * {
     margin: 0;
     padding: 0;
@@ -38,88 +18,155 @@ body {
     background: white;
     padding: 30px;
     border-radius: 20px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
 
-h1 {
-    text-align: center;
-    font-size: 2.5rem;
-    margin-bottom: 10px;
-    color: #2b6e2b;
-}
-
-p {
-    text-align: center;
-    font-size: 1.1rem;
-    margin-bottom: 30px;
-    color: #555;
-}
-
-.error {
-    background: #ffe0e0;
-    color: #b30000;
-    padding: 12px 20px;
-    border-radius: 10px;
-    margin-bottom: 20px;
-    border: 1px solid #ffa8a8;
-}
-
-.product-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 15px;
-    margin-bottom: 30px;
-}
-
-.product-item {
-    background: #f9fbf9;
-    padding: 12px 15px;
-    border-radius: 12px;
-    border: 1px solid #d9e6d9;
+/* ----- Шапка и меню пользователя ----- */
+.header {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.header h1 {
+    color: #2b6e2b;
+    font-size: 2.2rem;
+    margin: 0;
+}
+
+.user-menu {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-menu span {
+    font-weight: 600;
+    color: #1f3f1f;
+}
+
+.user-menu a {
+    color: #2b6e2b;
+    text-decoration: none;
+    font-weight: 500;
     transition: 0.2s;
 }
 
-.product-item:hover {
-    border-color: #6f9e6f;
-    background: #f0f7f0;
+.user-menu a:hover {
+    text-decoration: underline;
+    color: #1f531f;
 }
 
-.product-item input[type="checkbox"] {
-    margin-right: 8px;
-    transform: scale(1.1);
-    accent-color: #2b6e2b;
+/* ----- Вкладки ----- */
+.tab {
+    overflow: hidden;
+    margin-bottom: 25px;
+    border-bottom: 2px solid #d9e6d9;
 }
 
-.product-item label {
-    font-weight: 600;
-    margin-bottom: 6px;
+.tab button {
+    background: #eef5ee;
+    border: none;
+    padding: 12px 28px;
     cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 12px 12px 0 0;
+    margin-right: 6px;
+    transition: 0.3s;
+    color: #2d3e2d;
 }
 
-.weight-input {
+.tab button:hover {
+    background: #cde0cd;
+}
+
+.tab button.active {
+    background: #2b6e2b;
+    color: white;
+}
+
+.tabcontent {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.tabcontent.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ----- Поля ввода и кнопки (общие) ----- */
+.input-section {
+    margin-bottom: 25px;
+    background: #f8fcf8;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid #d9e6d9;
+}
+
+.add-product {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 5px;
-    margin-top: 4px;
+    gap: 10px;
 }
 
-.weight-input input {
-    width: 70px;
-    padding: 5px;
+.add-product input[type="text"] {
+    flex: 2;
+    min-width: 200px;
+    padding: 10px 14px;
+    border-radius: 8px;
     border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 0.9rem;
+    font-size: 1rem;
+    background: white;
+    transition: border 0.2s;
 }
 
-.weight-input span {
-    font-size: 0.9rem;
-    color: #555;
+.add-product input[type="text"]:focus {
+    border-color: #2b6e2b;
+    outline: none;
+}
+
+.add-product input[type="number"] {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    width: 90px;
+}
+
+.add-product input[type="number"]:focus {
+    border-color: #2b6e2b;
+    outline: none;
+}
+
+.btn-add {
+    background: #2b6e2b;
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 1rem;
+}
+
+.btn-add:hover {
+    background: #1f531f;
+    transform: scale(1.02);
 }
 
 .btn {
-    display: block;
+    display: inline-block;
     width: 100%;
     padding: 14px;
     background: #2b6e2b;
@@ -131,6 +178,8 @@ p {
     cursor: pointer;
     transition: 0.3s;
     letter-spacing: 1px;
+    margin: 10px 0;
+    text-align: center;
 }
 
 .btn:hover {
@@ -138,108 +187,387 @@ p {
     transform: scale(1.01);
 }
 
-.result-section {
-    margin-top: 40px;
-    border-top: 2px dashed #b8d9b8;
-    padding-top: 30px;
+.btn-sm {
+    background: #2b6e2b;
+    color: white;
+    border: none;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-block;
 }
 
-.result-section h2 {
-    text-align: center;
-    color: #1f531f;
-    margin-bottom: 25px;
+.btn-sm:hover {
+    background: #1f531f;
 }
 
-.totals table {
+.btn-danger {
+    background: #b33c3c;
+}
+
+.btn-danger:hover {
+    background: #8f2a2a;
+}
+
+/* ----- Ошибки ----- */
+.error {
+    background: #ffe0e0;
+    color: #b30000;
+    padding: 12px 20px;
+    border-radius: 10px;
+    margin: 12px 0;
+    border: 1px solid #ffa8a8;
+    display: none;
+}
+
+/* ----- Таблица холодильника ----- */
+.product-list {
+    margin: 20px 0;
+}
+
+.product-list table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 30px;
-    background: #f8fcf8;
+    background: white;
     border-radius: 12px;
     overflow: hidden;
 }
 
-.totals th, .totals td {
+.product-list th,
+.product-list td {
     padding: 12px 15px;
-    text-align: center;
-    border-bottom: 1px solid #d9e6d9;
+    text-align: left;
+    border-bottom: 1px solid #e0ece0;
 }
 
-.totals th {
+.product-list th {
     background: #d9e6d9;
     font-weight: 600;
     color: #1f3f1f;
 }
 
-.positive {
-    color: #1f8b1f;
-    font-weight: 600;
+.product-list tr:hover {
+    background: #f5faf5;
 }
 
-.negative {
-    color: #b33c3c;
-    font-weight: 600;
+.fridge-qty {
+    width: 80px;
+    padding: 6px 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 0.95rem;
 }
 
-.meal-plan h3 {
-    margin-top: 20px;
+.fridge-qty:focus {
+    border-color: #2b6e2b;
+    outline: none;
 }
 
-.meals {
+.remove-fridge-btn {
+    background: #b33c3c;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 4px 14px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.remove-fridge-btn:hover {
+    background: #8f2a2a;
+}
+
+/* ----- Карточки рецептов ----- */
+.recipe-card {
+    background: #f8fcf8;
+    border: 1px solid #d9e6d9;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 10px 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
-    justify-content: space-between;
-    margin: 20px 0 30px;
+    align-items: center;
+    gap: 12px;
+    transition: 0.2s;
 }
 
-.meal {
-    flex: 1 1 200px;
+.recipe-card:hover {
+    border-color: #6f9e6f;
+    background: #f0f7f0;
+}
+
+.recipe-card strong {
+    font-size: 1.05rem;
+    color: #1f3f1f;
+}
+
+.recipe-card .category-badge {
+    color: #777;
+    font-size: 0.9rem;
+    background: #eef5ee;
+    padding: 2px 12px;
+    border-radius: 12px;
+}
+
+.recipe-card .tooltip {
+    position: relative;
+    display: inline-block;
+    cursor: help;
+    border-bottom: 1px dotted #2b6e2b;
+}
+
+.recipe-card .tooltip .tooltiptext {
+    visibility: hidden;
+    width: 260px;
+    background: #2d3e2d;
+    color: #fff;
+    text-align: left;
+    border-radius: 8px;
+    padding: 10px 14px;
+    position: absolute;
+    z-index: 10;
+    bottom: 130%;
+    left: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    font-weight: normal;
+    font-size: 0.9rem;
+}
+
+.recipe-card .tooltip .tooltiptext::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 20px;
+    border-width: 6px;
+    border-style: solid;
+    border-color: #2d3e2d transparent transparent transparent;
+}
+
+.recipe-card .tooltip:hover .tooltiptext {
+    visibility: visible;
+    opacity: 1;
+}
+
+.recipe-card .tooltip .tooltiptext ul {
+    margin: 0;
+    padding-left: 18px;
+    list-style: square;
+}
+
+.recipe-card .tooltip .tooltiptext ul li {
+    margin: 4px 0;
+}
+
+/* ----- Список запланированных блюд ----- */
+#planned-recipes {
     background: #f8fcf8;
-    padding: 18px;
-    border-radius: 16px;
+    padding: 15px 20px;
+    border-radius: 12px;
     border: 1px solid #d9e6d9;
+    margin: 15px 0;
 }
 
-.meal h4 {
-    color: #2b6e2b;
-    border-bottom: 2px solid #b8d9b8;
-    padding-bottom: 8px;
-    margin-bottom: 12px;
-}
-
-.meal ul {
+#planned-recipes ul {
     list-style: none;
     padding-left: 0;
 }
 
-.meal li {
-    padding: 4px 0;
+#planned-recipes ul li {
+    padding: 6px 0;
     border-bottom: 1px dotted #e0ece0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
 }
 
-.recommendations {
-    background: #f0faf0;
-    padding: 20px 25px;
-    border-radius: 16px;
+#planned-recipes .remove-plan-btn {
+    margin-left: 10px;
+}
+
+/* ----- Результат планирования (меню) ----- */
+#plan-result {
+    margin-top: 20px;
+    padding: 15px 20px;
+    background: #f8fcf8;
+    border-radius: 12px;
     border-left: 6px solid #2b6e2b;
 }
 
+#plan-result h4 {
+    color: #1f3f1f;
+    margin: 12px 0 6px;
+}
+
+#plan-result ul {
+    padding-left: 20px;
+}
+
+#plan-result ul li {
+    margin: 4px 0;
+}
+
+#plan-result ul ul {
+    padding-left: 25px;
+    color: #444;
+    font-size: 0.95rem;
+}
+
+/* ----- Кнопка подтверждения ----- */
+#confirm-plan-btn {
+    display: none;
+    background: #1f8b1f;
+}
+
+#confirm-plan-btn:hover {
+    background: #156915;
+}
+
+/* ----- Адаптивность ----- */
+@media (max-width: 700px) {
+    .container {
+        padding: 15px;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .user-menu {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .add-product {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .add-product input[type="text"] {
+        min-width: unset;
+        width: 100%;
+    }
+
+    .add-product input[type="number"] {
+        width: 100%;
+    }
+
+    .btn-add {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .tab button {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+    }
+
+    .recipe-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .recipe-card .tooltip .tooltiptext {
+        width: 200px;
+        left: -20px;
+    }
+
+    .product-list table {
+        font-size: 0.9rem;
+    }
+
+    .product-list th,
+    .product-list td {
+        padding: 8px 10px;
+    }
+
+    .fridge-qty {
+        width: 60px;
+    }
+
+    #plan-result ul {
+        padding-left: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 10px;
+        border-radius: 12px;
+    }
+
+    .header h1 {
+        font-size: 1.6rem;
+    }
+
+    .btn {
+        font-size: 1rem;
+        padding: 12px;
+    }
+
+    .tab button {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+}
+/* Дополнительные стили для результатов планирования */
+.totals {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    background: #f8fcf8;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.totals th, .totals td {
+    padding: 12px 15px;
+    text-align: center;
+    border-bottom: 1px solid #d9e6d9;
+}
+.totals th {
+    background: #d9e6d9;
+}
+.positive { color: #1f8b1f; font-weight: 600; }
+.negative { color: #b33c3c; font-weight: 600; }
+
+.meal-block {
+    background: #f8fcf8;
+    border: 1px solid #d9e6d9;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+}
+.meal-block h4 {
+    color: #2b6e2b;
+    margin-bottom: 10px;
+}
+.meal-block ul {
+    padding-left: 20px;
+}
+.meal-block ul ul {
+    padding-left: 25px;
+    color: #444;
+}
+.recommendations {
+    background: #f0faf0;
+    padding: 15px 20px;
+    border-radius: 12px;
+    border-left: 6px solid #2b6e2b;
+    margin: 15px 0;
+}
 .recommendations ul {
     list-style: square;
-    padding-left: 25px;
-}
-
-.recommendations li {
-    margin: 6px 0;
-    line-height: 1.5;
-}
-
-@media (max-width: 600px) {
-    .product-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-    .meals {
-        flex-direction: column;
-    }
+    padding-left: 20px;
 }

@@ -2,82 +2,350 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Диетолог</title>
+    <title>Персональный диетолог</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🥗 Персональный диетолог</h1>
-            <div class="user-menu">
-                <span>{{ session.username or 'Пользователь' }}</span>
-                <a href="{{ url_for('history') }}">История</a>
-                <a href="{{ url_for('logout') }}">Выйти</a>
-            </div>
+<div class="container">
+    <div class="header">
+        <h1>🥗 Персональный диетолог</h1>
+        <div class="user-menu">
+            <span>{{ session.username or 'Пользователь' }}</span>
+            <a href="{{ url_for('history') }}">История</a>
+            <a href="{{ url_for('logout') }}">Выйти</a>
         </div>
-        <p>Выберите продукты, которые есть в холодильнике, и укажите их вес.</p>
-        {% if error %}
-            <div class="error">{{ error }}</div>
-        {% endif %}
-        <form method="POST" action="{{ url_for('calculate') }}">
-            <div class="product-grid">
-                {% for product in products %}
-                <div class="product-item">
-                    <input type="checkbox" id="product_{{ product.id }}" name="product_{{ product.id }}"
-                           {% if product.id in selected %}checked{% endif %}>
-                    <label for="product_{{ product.id }}">{{ product.name }}</label>
-                    <div class="weight-input">
-                        <input type="number" id="weight_{{ product.id }}" name="weight_{{ product.id }}"
-                               value="{{ selected.get(product.id, 100) }}" min="0" step="1">
-                        <span>г</span>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-            <button type="submit" class="btn">Рассчитать рацион</button>
-        </form>
-
-        {% if result %}
-        <div class="result-section">
-            <h2>📊 Ваш рацион на день</h2>
-            <div class="totals">
-                <table>
-                    <tr><th>Показатель</th><th>Получено</th><th>Норма</th><th>Отклонение</th></tr>
-                    <tr><td>Калории (ккал)</td><td>{{ result.total.calories }}</td><td>{{ result.norms.calories }}</td>
-                        <td class="{{ 'positive' if result.deviations.calories >= 0 else 'negative' }}">{{ result.deviations.calories }}</td></tr>
-                    <tr><td>Белки (г)</td><td>{{ result.total.protein }}</td><td>{{ result.norms.protein }}</td>
-                        <td class="{{ 'positive' if result.deviations.protein >= 0 else 'negative' }}">{{ result.deviations.protein }}</td></tr>
-                    <tr><td>Жиры (г)</td><td>{{ result.total.fat }}</td><td>{{ result.norms.fat }}</td>
-                        <td class="{{ 'positive' if result.deviations.fat >= 0 else 'negative' }}">{{ result.deviations.fat }}</td></tr>
-                    <tr><td>Углеводы (г)</td><td>{{ result.total.carbs }}</td><td>{{ result.norms.carbs }}</td>
-                        <td class="{{ 'positive' if result.deviations.carbs >= 0 else 'negative' }}">{{ result.deviations.carbs }}</td></tr>
-                </table>
-            </div>
-            <div class="meal-plan">
-                <h3>🍽️ Примерное распределение</h3>
-                <div class="meals">
-                    <div class="meal"><h4>Завтрак</h4><ul>{% for item in result.breakfast %}<li>{{ item.name }} — {{ item.weight }} г</li>{% else %}<li>Нет продуктов</li>{% endfor %}</ul></div>
-                    <div class="meal"><h4>Обед</h4><ul>{% for item in result.lunch %}<li>{{ item.name }} — {{ item.weight }} г</li>{% else %}<li>Нет продуктов</li>{% endfor %}</ul></div>
-                    <div class="meal"><h4>Ужин</h4><ul>{% for item in result.dinner %}<li>{{ item.name }} — {{ item.weight }} г</li>{% else %}<li>Нет продуктов</li>{% endfor %}</ul></div>
-                </div>
-            </div>
-            <div class="recommendations">
-                <h3>🛒 Рекомендации по покупкам</h3>
-                <ul>{% for rec in result.recommendations %}<li>{{ rec }}</li>{% endfor %}</ul>
-            </div>
-        </div>
-        {% endif %}
     </div>
-    <script>
-        document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-            cb.addEventListener('change', function() {
-                const weightInput = document.getElementById('weight_' + this.id.split('_')[1]);
-                if (this.checked) { weightInput.disabled = false; weightInput.style.opacity = '1'; }
-                else { weightInput.disabled = true; weightInput.style.opacity = '0.5'; }
-            });
-            const weightInput = document.getElementById('weight_' + cb.id.split('_')[1]);
-            if (!cb.checked) { weightInput.disabled = true; weightInput.style.opacity = '0.5'; }
+
+    <!-- Вкладки -->
+    <div class="tab">
+        <button class="tablinks active" onclick="openTab(event, 'Fridge')">Холодильник</button>
+        <button class="tablinks" onclick="openTab(event, 'Plan')">Планирование</button>
+    </div>
+
+    <!-- Вкладка: Холодильник -->
+    <div id="Fridge" class="tabcontent active">
+        <p>Добавьте продукты в холодильник, указав общее количество (г).</p>
+        <div class="input-section">
+            <div class="add-product">
+                <input type="text" id="fridge-product-input" list="product-list" placeholder="Название продукта" autocomplete="off">
+                <datalist id="product-list">
+                    {% for name in product_names %}
+                        <option value="{{ name }}"></option>
+                    {% endfor %}
+                </datalist>
+                <input type="number" id="fridge-quantity-input" value="100" min="0" step="10" style="width: 80px;">
+                <span>г</span>
+                <button id="add-fridge-btn" class="btn-add">➕ Добавить</button>
+            </div>
+        </div>
+        <div id="fridge-error" class="error" style="display:none;"></div>
+
+        <div class="product-list">
+            <h3>Ваши продукты в холодильнике</h3>
+            <table class="fridge-table">
+                <thead><tr><th>Продукт</th><th>Количество (г)</th><th>Действие</th></tr></thead>
+                <tbody id="fridge-body">
+                    {% for pid, qty in fridge.items() %}
+                    <tr data-pid="{{ pid }}">
+                        <td>{{ products | selectattr('id', 'equalto', pid) | map(attribute='name') | first }}</td>
+                        <td><input type="number" class="fridge-qty" value="{{ qty }}" min="0" step="10" style="width:70px;"></td>
+                        <td><button class="remove-fridge-btn" data-pid="{{ pid }}">✖</button></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Вкладка: Планирование -->
+    <div id="Plan" class="tabcontent">
+        <p>Выберите блюда на день. Система проверит, хватит ли продуктов, и рассчитает питательную ценность.</p>
+        <div id="plan-error" class="error" style="display:none;"></div>
+
+        <div id="recipe-list">
+            {% for recipe in recipes %}
+            <div class="recipe-card" data-id="{{ recipe.id }}">
+                <div class="tooltip">
+                    <strong>{{ recipe.name }}</strong>
+                    <span class="tooltiptext">
+                        <ul>
+                            {% for ing in recipe.ingredients %}
+                            <li>{{ ing.name }} — {{ ing.amount_grams }} г</li>
+                            {% endfor %}
+                        </ul>
+                    </span>
+                </div>
+                <span class="category-badge">{{ recipe.category }}</span>
+                <button class="btn-sm add-recipe-btn" data-id="{{ recipe.id }}">➕ Добавить в план</button>
+            </div>
+            {% endfor %}
+        </div>
+
+        <h3>План на день</h3>
+        <div id="planned-recipes">
+            <p>Пока ничего не выбрано.</p>
+        </div>
+        <button id="check-plan-btn" class="btn">Проверить и рассчитать</button>
+        <button id="confirm-plan-btn" class="btn" style="display:none;">Подтвердить и списать продукты</button>
+        <div id="plan-result"></div>
+    </div>
+
+</div>
+
+<script>
+// ---------- Переключение вкладок ----------
+function openTab(evt, tabName) {
+    document.querySelectorAll('.tabcontent').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tablinks').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabName).classList.add('active');
+    evt.currentTarget.classList.add('active');
+}
+
+// ---------- Холодильник ----------
+const productInput = document.getElementById('fridge-product-input');
+const qtyInput = document.getElementById('fridge-quantity-input');
+const addBtn = document.getElementById('add-fridge-btn');
+const fridgeError = document.getElementById('fridge-error');
+const fridgeBody = document.getElementById('fridge-body');
+const allProducts = {{ products | tojson }};
+
+function showFridgeError(msg) {
+    fridgeError.textContent = msg;
+    fridgeError.style.display = 'block';
+}
+function hideFridgeError() { fridgeError.style.display = 'none'; }
+
+function addFridgeProduct() {
+    const name = productInput.value.trim();
+    if (!name) { showFridgeError('Введите название продукта.'); return; }
+    const prod = allProducts.find(p => p.name.toLowerCase() === name.toLowerCase());
+    if (!prod) { showFridgeError('Продукт не найден в базе.'); return; }
+    const qty = parseFloat(qtyInput.value);
+    if (isNaN(qty) || qty <= 0) { showFridgeError('Введите количество больше 0.'); return; }
+    fetch('/add_fridge_product', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_id: prod.id, quantity: qty })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) { showFridgeError(data.error); return; }
+        let row = fridgeBody.querySelector(`tr[data-pid="${prod.id}"]`);
+        if (row) {
+            const input = row.querySelector('.fridge-qty');
+            input.value = parseFloat(input.value) + qty;
+        } else {
+            const tr = document.createElement('tr');
+            tr.dataset.pid = prod.id;
+            tr.innerHTML = `
+                <td>${prod.name}</td>
+                <td><input type="number" class="fridge-qty" value="${qty}" min="0" step="10" style="width:70px;"></td>
+                <td><button class="remove-fridge-btn" data-pid="${prod.id}">✖</button></td>
+            `;
+            fridgeBody.appendChild(tr);
+            tr.querySelector('.remove-fridge-btn').addEventListener('click', removeFridgeProduct);
+            tr.querySelector('.fridge-qty').addEventListener('change', updateFridgeQuantity);
+        }
+        hideFridgeError();
+        productInput.value = '';
+        qtyInput.value = '100';
+    });
+}
+
+addBtn.addEventListener('click', addFridgeProduct);
+productInput.addEventListener('keypress', e => { if (e.key === 'Enter') addFridgeProduct(); });
+
+function updateFridgeQuantity(e) {
+    const input = e.target;
+    const pid = parseInt(input.closest('tr').dataset.pid);
+    const qty = parseFloat(input.value);
+    if (isNaN(qty) || qty < 0) { input.value = 0; return; }
+    fetch('/set_fridge_product', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_id: pid, quantity: qty })
+    })
+    .then(r => r.json())
+    .then(data => { if (data.error) alert(data.error); });
+}
+
+function removeFridgeProduct(e) {
+    const pid = parseInt(e.target.dataset.pid);
+    if (!confirm('Удалить продукт из холодильника?')) return;
+    fetch('/set_fridge_product', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_id: pid, quantity: 0 })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) alert(data.error);
+        else {
+            const row = fridgeBody.querySelector(`tr[data-pid="${pid}"]`);
+            if (row) row.remove();
+        }
+    });
+}
+
+document.querySelectorAll('.fridge-qty').forEach(inp => inp.addEventListener('change', updateFridgeQuantity));
+document.querySelectorAll('.remove-fridge-btn').forEach(btn => btn.addEventListener('click', removeFridgeProduct));
+
+// ---------- Планирование ----------
+const planned = new Set();
+const planContainer = document.getElementById('planned-recipes');
+const planError = document.getElementById('plan-error');
+const checkBtn = document.getElementById('check-plan-btn');
+const confirmBtn = document.getElementById('confirm-plan-btn');
+const resultDiv = document.getElementById('plan-result');
+
+document.querySelectorAll('.add-recipe-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const id = parseInt(this.dataset.id);
+        if (planned.has(id)) {
+            alert('Это блюдо уже добавлено в план.');
+            return;
+        }
+        planned.add(id);
+        updatePlanDisplay();
+    });
+});
+
+function updatePlanDisplay() {
+    if (planned.size === 0) {
+        planContainer.innerHTML = '<p>Пока ничего не выбрано.</p>';
+        confirmBtn.style.display = 'none';
+        return;
+    }
+    let html = '<ul>';
+    planned.forEach(id => {
+        const card = document.querySelector(`.recipe-card[data-id="${id}"]`);
+        const name = card ? card.querySelector('strong').textContent : `Блюдо #${id}`;
+        html += `<li>${name} <button class="btn-sm btn-danger remove-plan-btn" data-id="${id}">✖</button></li>`;
+    });
+    html += '</ul>';
+    planContainer.innerHTML = html;
+    document.querySelectorAll('.remove-plan-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            planned.delete(parseInt(this.dataset.id));
+            updatePlanDisplay();
         });
-    </script>
+    });
+    confirmBtn.style.display = 'none';
+    resultDiv.innerHTML = '';
+}
+
+checkBtn.addEventListener('click', function() {
+    if (planned.size === 0) {
+        planError.textContent = 'Выберите хотя бы одно блюдо.';
+        planError.style.display = 'block';
+        return;
+    }
+    planError.style.display = 'none';
+    const recipeIds = Array.from(planned);
+    fetch('/plan_day', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recipes: recipeIds })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            planError.textContent = data.error + (data.missing ? ': ' + data.missing.join(', ') : '');
+            planError.style.display = 'block';
+            confirmBtn.style.display = 'none';
+            resultDiv.innerHTML = '';
+            return;
+        }
+        // Группировка блюд по категориям
+        const categories = {
+            'завтрак': [],
+            'обед': [],
+            'ужин': [],
+            'суп': []
+        };
+        data.menu.forEach(item => {
+            const cat = item.category || 'другое';
+            if (categories[cat]) categories[cat].push(item);
+            else categories['другое'] = categories['другое'] || [];
+        });
+
+        // Вывод результата
+        let html = '<div class="result-section">';
+
+        // Таблица нутриентов
+        html += `<h3>📊 Итоговая питательная ценность</h3>
+                 <table class="totals">
+                    <tr><th>Показатель</th><th>Получено</th><th>Норма</th><th>Отклонение</th></tr>`;
+        ['calories', 'protein', 'fat', 'carbs'].forEach(key => {
+            const val = data.total_nutrients[key];
+            const norm = data.norms[key];
+            const dev = data.deviations[key];
+            const cls = dev >= 0 ? 'positive' : 'negative';
+            const label = { 'calories':'Калории (ккал)', 'protein':'Белки (г)', 'fat':'Жиры (г)', 'carbs':'Углеводы (г)' }[key];
+            html += `<tr><td>${label}</td><td>${val}</td><td>${norm}</td><td class="${cls}">${dev}</td></tr>`;
+        });
+        html += '</table>';
+
+        // Рекомендации
+        html += `<div class="recommendations"><h4>💡 Рекомендации</h4><ul>`;
+        data.recommendations.forEach(rec => html += `<li>${rec}</li>`);
+        html += '</ul></div>';
+
+        // Меню по приёмам
+        html += `<h3>🍽️ Ваше меню</h3>`;
+        for (const [cat, items] of Object.entries(categories)) {
+            if (items.length === 0) continue;
+            const catName = { 'завтрак':'🥣 Завтрак', 'обед':'🍲 Обед', 'ужин':'🍴 Ужин', 'суп':'🥣 Суп' }[cat] || cat;
+            html += `<div class="meal-block"><h4>${catName}</h4><ul>`;
+            items.forEach(item => {
+                html += `<li><strong>${item.name}</strong>`;
+                html += `<ul>`;
+                item.ingredients.forEach(ing => {
+                    html += `<li>${ing.name} — ${ing.amount_grams} г</li>`;
+                });
+                html += `</ul></li>`;
+            });
+            html += '</ul></div>';
+        }
+
+        // Итого продуктов
+        html += `<h4>📦 Списываемые продукты (всего)</h4><ul>`;
+        for (const [pid, amount] of Object.entries(data.needed)) {
+            const prod = allProducts.find(p => p.id == pid);
+            html += `<li>${prod ? prod.name : pid} — ${amount} г</li>`;
+        }
+        html += '</ul>';
+        html += '</div>';
+
+        resultDiv.innerHTML = html;
+        confirmBtn.style.display = 'block';
+        confirmBtn.dataset.recipes = JSON.stringify(recipeIds);
+    });
+});
+
+confirmBtn.addEventListener('click', function() {
+    const recipeIds = JSON.parse(this.dataset.recipes);
+    if (!recipeIds || recipeIds.length === 0) return;
+    if (!confirm('Подтвердить списание продуктов?')) return;
+    fetch('/confirm_day', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recipes: recipeIds })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            planError.textContent = data.error;
+            planError.style.display = 'block';
+            return;
+        }
+        alert('Рацион подтверждён! Продукты списаны.');
+        location.reload();
+    });
+});
+
+// Загрузка начального состояния
+updatePlanDisplay();
+</script>
 </body>
 </html>
