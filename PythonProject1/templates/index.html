@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Диетолог</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🥗 Персональный диетолог</h1>
+            <div class="user-menu">
+                <span>{{ session.username or 'Пользователь' }}</span>
+                <a href="{{ url_for('history') }}">История</a>
+                <a href="{{ url_for('logout') }}">Выйти</a>
+            </div>
+        </div>
+        <p>Выберите продукты, которые есть в холодильнике, и укажите их вес.</p>
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+        <form method="POST" action="{{ url_for('calculate') }}">
+            <div class="product-grid">
+                {% for product in products %}
+                <div class="product-item">
+                    <input type="checkbox" id="product_{{ product.id }}" name="product_{{ product.id }}"
+                           {% if product.id in selected %}checked{% endif %}>
+                    <label for="product_{{ product.id }}">{{ product.name }}</label>
+                    <div class="weight-input">
+                        <input type="number" id="weight_{{ product.id }}" name="weight_{{ product.id }}"
+                               value="{{ selected.get(product.id, 100) }}" min="0" step="1">
+                        <span>г</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn">Рассчитать рацион</button>
+        </form>
+
+        {% if result %}
+        <div class="result-section">
+            <h2>📊 Ваш рацион на день</h2>
+            <div class="totals">
+                <table>
+                    <tr><th>Показатель</th><th>Получено</th><th>Норма</th><th>Отклонение</th></tr>
+                    <tr><td>Калории (ккал)</td><td>{{ result.total.calories }}</td><td>{{ result.norms.calories }}</td>
+                        <td class="{{ 'positive' if result.deviations.calories >= 0 else 'negative' }}">{{ result.deviations.calories }}</td></tr>
+                    <tr><td>Белки (г)</td><td>{{ result.total.protein }}</td><td>{{ result.norms.protein }}</td>
+                        <td class="{{ 'positive' if result.deviations.protein >= 0 else 'negative' }}">{{ result.deviations.protein }}</td></tr>
+                    <tr><td>Жиры (г)</td><td>{{ result.total.fat }}</td><td>{{ result.norms.fat }}</td>
+                        <td class="{{ 'positive' if result.deviations.fat >= 0 else 'negative' }}">{{ result.deviations.fat }}</td></tr>
+                    <tr><td>Углеводы (г)</td><td>{{ result.total.carbs }}</td><td>{{ result.norms.carbs }}</td>
+                        <td class="{{ 'positive' if result.deviations.carbs >= 0 else 'negative' }}">{{ result.deviations.carbs }}</td></tr>
+                </table>
+            </div>
+            <div class="meal-plan">
+                <h3>🍽️ Примерное распределение</h3>
+                <div class="meals">
+                    <div class="meal"><h4>Завтрак</h4><ul>{% for item in result.breakfast %}<li>{{ item.name }} — {{ item.weight }} г</li>{% else %}<li>Нет продуктов</li>{% endfor %}</ul></div>
+                    <div class="meal"><h4>Обед</h4><ul>{% for item in result.lunch %}<li>{{ item.name }} — {{ item.weight }} г</li>{% else %}<li>Нет продуктов</li>{% endfor %}</ul></div>
+                    <div class="meal"><h4>Ужин</h4><ul>{% for item in result.dinner %}<li>{{ item.name }} — {{ item.weight }} г</li>{% else %}<li>Нет продуктов</li>{% endfor %}</ul></div>
+                </div>
+            </div>
+            <div class="recommendations">
+                <h3>🛒 Рекомендации по покупкам</h3>
+                <ul>{% for rec in result.recommendations %}<li>{{ rec }}</li>{% endfor %}</ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <script>
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.addEventListener('change', function() {
+                const weightInput = document.getElementById('weight_' + this.id.split('_')[1]);
+                if (this.checked) { weightInput.disabled = false; weightInput.style.opacity = '1'; }
+                else { weightInput.disabled = true; weightInput.style.opacity = '0.5'; }
+            });
+            const weightInput = document.getElementById('weight_' + cb.id.split('_')[1]);
+            if (!cb.checked) { weightInput.disabled = true; weightInput.style.opacity = '0.5'; }
+        });
+    </script>
+</body>
+</html>

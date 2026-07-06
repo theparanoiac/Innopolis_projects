@@ -1,0 +1,245 @@
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.user-menu a {
+    margin-left: 15px;
+    color: #2b6e2b;
+    text-decoration: none;
+}
+.user-menu a:hover {
+    text-decoration: underline;
+}
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f7f0;
+    color: #2d3e2d;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    color: #2b6e2b;
+}
+
+p {
+    text-align: center;
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+    color: #555;
+}
+
+.error {
+    background: #ffe0e0;
+    color: #b30000;
+    padding: 12px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #ffa8a8;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.product-item {
+    background: #f9fbf9;
+    padding: 12px 15px;
+    border-radius: 12px;
+    border: 1px solid #d9e6d9;
+    display: flex;
+    flex-direction: column;
+    transition: 0.2s;
+}
+
+.product-item:hover {
+    border-color: #6f9e6f;
+    background: #f0f7f0;
+}
+
+.product-item input[type="checkbox"] {
+    margin-right: 8px;
+    transform: scale(1.1);
+    accent-color: #2b6e2b;
+}
+
+.product-item label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    cursor: pointer;
+}
+
+.weight-input {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+}
+
+.weight-input input {
+    width: 70px;
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.weight-input span {
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    background: #2b6e2b;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+    letter-spacing: 1px;
+}
+
+.btn:hover {
+    background: #1f531f;
+    transform: scale(1.01);
+}
+
+.result-section {
+    margin-top: 40px;
+    border-top: 2px dashed #b8d9b8;
+    padding-top: 30px;
+}
+
+.result-section h2 {
+    text-align: center;
+    color: #1f531f;
+    margin-bottom: 25px;
+}
+
+.totals table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    background: #f8fcf8;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.totals th, .totals td {
+    padding: 12px 15px;
+    text-align: center;
+    border-bottom: 1px solid #d9e6d9;
+}
+
+.totals th {
+    background: #d9e6d9;
+    font-weight: 600;
+    color: #1f3f1f;
+}
+
+.positive {
+    color: #1f8b1f;
+    font-weight: 600;
+}
+
+.negative {
+    color: #b33c3c;
+    font-weight: 600;
+}
+
+.meal-plan h3 {
+    margin-top: 20px;
+}
+
+.meals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: space-between;
+    margin: 20px 0 30px;
+}
+
+.meal {
+    flex: 1 1 200px;
+    background: #f8fcf8;
+    padding: 18px;
+    border-radius: 16px;
+    border: 1px solid #d9e6d9;
+}
+
+.meal h4 {
+    color: #2b6e2b;
+    border-bottom: 2px solid #b8d9b8;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+}
+
+.meal ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.meal li {
+    padding: 4px 0;
+    border-bottom: 1px dotted #e0ece0;
+}
+
+.recommendations {
+    background: #f0faf0;
+    padding: 20px 25px;
+    border-radius: 16px;
+    border-left: 6px solid #2b6e2b;
+}
+
+.recommendations ul {
+    list-style: square;
+    padding-left: 25px;
+}
+
+.recommendations li {
+    margin: 6px 0;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    .product-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .meals {
+        flex-direction: column;
+    }
+}

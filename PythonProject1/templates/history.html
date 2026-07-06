@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head><title>История рационов</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+    <div class="container">
+        <div class="header"><h1>История</h1><a href="{{ url_for('index') }}">Назад</a></div>
+        {% if records %}
+            <table>
+                <tr><th>Дата</th><th>Калории</th><th>Белки</th><th>Жиры</th><th>Углеводы</th></tr>
+                {% for rec in records %}
+                <tr>
+                    <td>{{ rec.date[:16] }}</td>
+                    <td>{{ rec.total_calories }}</td>
+                    <td>{{ rec.total_protein }}</td>
+                    <td>{{ rec.total_fat }}</td>
+                    <td>{{ rec.total_carbs }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>История пуста.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

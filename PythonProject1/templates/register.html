@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><title>Регистрация</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+    <div class="container" style="max-width:400px;">
+        <h2>Регистрация</h2>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+        <form method="POST">
+            <input type="text" name="username" placeholder="Имя пользователя" required><br>
+            <input type="password" name="password" placeholder="Пароль" required><br>
+            <input type="number" name="age" placeholder="Возраст" required><br>
+            <select name="gender" required>
+                <option value="male">Мужской</option>
+                <option value="female">Женский</option>
+            </select><br>
+            <input type="number" step="0.1" name="weight" placeholder="Вес (кг)" required><br>
+            <input type="number" step="0.1" name="height" placeholder="Рост (см)" required><br>
+            <select name="activity" required>
+                <option value="sedentary">Сидячий</option>
+                <option value="light">Лёгкая активность</option>
+                <option value="moderate">Средняя</option>
+                <option value="active">Высокая</option>
+                <option value="extra">Экстремальная</option>
+            </select><br>
+            <button type="submit" class="btn">Зарегистрироваться</button>
+        </form>
+        <p>Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+    </div>
+</body>
+</html>
