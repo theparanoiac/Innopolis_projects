@@ -294,7 +294,7 @@ def init_products_and_recipes():
         ]
         c.executemany('INSERT INTO products (name, calories, protein, fat, carbs) VALUES (?,?,?,?,?)', products)
 
-    # ---------- Рецепты (расширенный список) ----------
+    # ---------- Рецепты ----------
     c.execute('SELECT COUNT(*) FROM recipes')
     if c.fetchone()[0] == 0:
         def get_product_id(name):
@@ -343,7 +343,6 @@ def init_products_and_recipes():
         for name, cat, desc in recipes_data:
             c.execute('INSERT INTO recipes (name, category, description) VALUES (?,?,?)', (name, cat, desc))
             recipe_id = c.lastrowid
-            # Ингредиенты
             if name == "Овсяная каша":
                 ing = [("Овсянка", 50), ("Молоко 2.5%", 150), ("Масло сливочное", 10)]
             elif name == "Яичница с помидорами":
@@ -360,7 +359,6 @@ def init_products_and_recipes():
                 ing = [("Рис белый", 50), ("Молоко 2.5%", 150), ("Масло сливочное", 10)]
             elif name == "Запеканка творожная":
                 ing = [("Творог 5%", 200), ("Яйца", 1), ("Молоко 2.5%", 30), ("Изюм", 20)]
-            # Обеды
             elif name == "Гречка с курицей":
                 ing = [("Гречка", 80), ("Куриная грудка", 150), ("Масло сливочное", 10)]
             elif name == "Рис с овощами":
@@ -372,32 +370,27 @@ def init_products_and_recipes():
             elif name == "Рис с рыбой":
                 ing = [("Рис белый", 80), ("Лосось", 150), ("Масло сливочное", 5)]
             elif name == "Гречка с грибами":
-                ing = [("Гречка", 80), ("Шампиньоны", 100), ("Лук репчатый", 30),
-                       ("Масло сливочное", 10)]  # шампиньоны нет в списке, пропустим
+                ing = [("Гречка", 80), ("Шампиньоны", 100), ("Лук репчатый", 30), ("Масло сливочное", 10)]
             elif name == "Плов с курицей":
                 ing = [("Рис белый", 80), ("Куриная грудка", 120), ("Морковь", 50), ("Лук репчатый", 30),
                        ("Масло сливочное", 10)]
             elif name == "Картошка тушеная с мясом":
                 ing = [("Картофель", 200), ("Говядина", 120), ("Лук репчатый", 30), ("Масло сливочное", 10)]
-            # Ужины
             elif name == "Запеченная рыба с овощами":
                 ing = [("Лосось", 150), ("Брокколи", 100), ("Морковь", 50), ("Масло сливочное", 5)]
             elif name == "Гречка с печенью":
-                ing = [("Гречка", 80), ("Говяжья печень", 100), ("Лук репчатый", 30),
-                       ("Масло сливочное", 10)]  # печень нет в списке, пропустим
+                ing = [("Гречка", 80), ("Говяжья печень", 100), ("Лук репчатый", 30), ("Масло сливочное", 10)]
             elif name == "Овощное рагу":
                 ing = [("Кабачок", 100), ("Баклажан", 100), ("Перец сладкий", 80), ("Томаты", 80), ("Лук репчатый", 30),
                        ("Масло сливочное", 10)]
             elif name == "Творожная запеканка":
-                ing = [("Творог 5%", 200), ("Яйца", 1), ("Молоко 2.5%", 30), ("Изюм", 20)]  # уже есть выше, дублируется
+                ing = [("Творог 5%", 200), ("Яйца", 1), ("Молоко 2.5%", 30), ("Изюм", 20)]
             elif name == "Куриное филе с рисом":
                 ing = [("Куриная грудка", 150), ("Рис белый", 80), ("Масло сливочное", 5)]
             elif name == "Салат с тунцом":
-                ing = [("Тунец консервированный", 100), ("Яйца", 1), ("Огурцы", 80),
-                       ("Сметана 15%", 30)]  # тунец консервированный нет в списке
+                ing = [("Тунец консервированный", 100), ("Яйца", 1), ("Огурцы", 80), ("Сметана 15%", 30)]
             elif name == "Омлет с овощами":
                 ing = [("Яйца", 3), ("Томаты", 80), ("Перец сладкий", 50), ("Лук репчатый", 20), ("Масло сливочное", 5)]
-            # Супы
             elif name == "Овощной суп":
                 ing = [("Картофель", 100), ("Морковь", 50), ("Лук репчатый", 30), ("Капуста белокочанная", 100),
                        ("Масло сливочное", 5)]
@@ -407,13 +400,12 @@ def init_products_and_recipes():
             elif name == "Куриный суп":
                 ing = [("Куриная грудка", 100), ("Картофель", 80), ("Морковь", 40), ("Лук репчатый", 30)]
             elif name == "Суп-пюре из тыквы":
-                ing = [("Тыква", 150), ("Молоко 2.5%", 100), ("Масло сливочное", 5)]  # тыква нет в списке, пропустим
+                ing = [("Тыква", 150), ("Молоко 2.5%", 100), ("Масло сливочное", 5)]
             elif name == "Грибной суп":
-                ing = [("Шампиньоны", 100), ("Картофель", 80), ("Лук репчатый", 30),
-                       ("Масло сливочное", 5)]  # шампиньоны нет
+                ing = [("Шампиньоны", 100), ("Картофель", 80), ("Лук репчатый", 30), ("Масло сливочное", 5)]
             elif name == "Солянка":
                 ing = [("Говядина", 80), ("Колбаса вареная", 60), ("Огурцы соленые", 50), ("Томаты", 40),
-                       ("Лук репчатый", 30)]  # колбаса, огурцы соленые нет в списке
+                       ("Лук репчатый", 30)]
             elif name == "Суп с фасолью":
                 ing = [("Фасоль красная", 60), ("Картофель", 80), ("Морковь", 40), ("Лук репчатый", 30)]
             else:
@@ -424,8 +416,6 @@ def init_products_and_recipes():
                     c.execute('INSERT INTO recipe_ingredients (recipe_id, product_id, amount_grams) VALUES (?,?,?)',
                               (recipe_id, prod_id, amount))
                 else:
-                    # Если продукта нет в базе, можно добавить его или пропустить.
-                    # Для простоты пропускаем (выведем предупреждение в лог)
                     print(f"Продукт '{prod_name}' не найден, рецепт '{name}' пропускает ингредиент.")
 
     conn.commit()
@@ -567,8 +557,6 @@ def index():
 
     all_products = query_db('SELECT * FROM products')
     all_products = [dict(row) for row in all_products]
-    fridge_items = get_user_fridge(user_id)
-    fridge_dict = {item['product_id']: item['quantity'] for item in fridge_items}
     product_names = [p['name'] for p in all_products]
 
     recipes = get_all_recipes()
@@ -577,10 +565,65 @@ def index():
 
     return render_template('index.html',
                            products=all_products,
-                           fridge=fridge_dict,
                            product_names=product_names,
                            recipes=recipes,
                            selected={})
+
+
+@app.route('/products', methods=['GET', 'POST'])
+def products():
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+    user_id = session['user_id']
+
+    if request.method == 'POST':
+        action = request.form.get('action')
+
+        if action == 'add':
+            product_name = request.form.get('product_name', '').strip()
+            quantity_str = request.form.get('quantity', '0')
+            try:
+                quantity = float(quantity_str)
+            except ValueError:
+                quantity = 0
+
+            if product_name and quantity > 0:
+                product = query_db('SELECT id FROM products WHERE LOWER(name) = LOWER(?)', (product_name,), one=True)
+                if product:
+                    add_product_to_fridge(user_id, product['id'], quantity)
+                else:
+                    flash('Продукт не найден в базе.', 'error')
+            else:
+                flash('Введите корректное название и количество.', 'error')
+
+        elif action == 'update':
+            product_id = request.form.get('product_id')
+            new_quantity = request.form.get('quantity', '0')
+            try:
+                new_quantity = float(new_quantity)
+            except ValueError:
+                new_quantity = 0
+            if product_id:
+                update_fridge_quantity(user_id, int(product_id), new_quantity)
+
+        elif action == 'delete':
+            product_id = request.form.get('product_id')
+            if product_id:
+                update_fridge_quantity(user_id, int(product_id), 0)
+
+        return redirect(url_for('products'))
+
+    # GET – показываем форму и список продуктов
+    all_products = query_db('SELECT * FROM products')
+    all_products = [dict(row) for row in all_products]
+    fridge_items = get_user_fridge(user_id)
+    fridge_dict = {item['product_id']: item['quantity'] for item in fridge_items}
+    product_names = [p['name'] for p in all_products]
+
+    return render_template('products.html',
+                           products=all_products,
+                           fridge=fridge_dict,
+                           product_names=product_names)
 
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -633,7 +676,7 @@ def history():
     return render_template('history.html', records=records)
 
 
-# ---------- AJAX-эндпоинты ----------
+# ---------- AJAX-эндпоинты (для планирования, если потребуется) ----------
 @app.route('/add_fridge_product', methods=['POST'])
 def add_fridge_product():
     if 'user_id' not in session:
@@ -682,8 +725,8 @@ def plan_day():
     user = dict(user_row)
     norms = calculate_norms(user)
 
-    needed = {}  # product_id -> total grams
-    menu = []  # список блюд с ингредиентами
+    needed = {}
+    menu = []
     total_nutrients = {'calories': 0.0, 'protein': 0.0, 'fat': 0.0, 'carbs': 0.0}
 
     for rid in recipe_ids:
@@ -698,19 +741,15 @@ def plan_day():
             'ingredients': ingredients
         })
         for ing in ingredients:
-            # Суммируем количество
             needed[ing['product_id']] = needed.get(ing['product_id'], 0) + ing['amount_grams']
-            # Считаем нутриенты: на 100 г продукта, умножаем на граммы /100
             factor = ing['amount_grams'] / 100.0
             total_nutrients['calories'] += ing['calories'] * factor
             total_nutrients['protein'] += ing['protein'] * factor
             total_nutrients['fat'] += ing['fat'] * factor
             total_nutrients['carbs'] += ing['carbs'] * factor
 
-    # Округляем
     total_nutrients = {k: round(v, 1) for k, v in total_nutrients.items()}
 
-    # Проверяем наличие продуктов в холодильнике
     fridge_items = get_user_fridge(user_id)
     fridge_dict = {item['product_id']: item['quantity'] for item in fridge_items}
     missing = {}
@@ -726,12 +765,10 @@ def plan_day():
                 missing_names.append(f"{prod['name']} (не хватает {deficit} г)")
         return jsonify({'error': 'Недостаточно продуктов', 'missing': missing_names}), 400
 
-    # Вычисляем отклонения от нормы
     deviations = {}
     for key in ['calories', 'protein', 'fat', 'carbs']:
         deviations[key] = round(total_nutrients[key] - norms[key], 1)
 
-    # Генерируем рекомендации по корректировке
     recommendations = []
     for key, diff in deviations.items():
         if diff < -10:

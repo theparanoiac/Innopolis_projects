@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Холодильник — Персональный диетолог</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧊 Холодильник</h1>
+            <div class="user-menu">
+                <span>{{ session.username or 'Пользователь' }}</span>
+                <a href="{{ url_for('index') }}">Главная</a>
+                <a href="{{ url_for('history') }}">История</a>
+                <a href="{{ url_for('logout') }}">Выйти</a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="error" style="display:block;">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="input-section">
+            <h3>Добавить продукт</h3>
+            <form method="POST" action="/products" class="add-product">
+                <input type="hidden" name="action" value="add">
+                <input type="text" name="product_name" list="product-list" placeholder="Название продукта" required autocomplete="off">
+                <datalist id="product-list">
+                    {% for name in product_names %}
+                        <option value="{{ name }}">
+                    {% endfor %}
+                </datalist>
+                <input type="number" name="quantity" value="100" min="1" step="10" style="width: 80px;" required>
+                <span>г</span>
+                <button type="submit" class="btn-add">➕ Добавить</button>
+            </form>
+        </div>
+
+        <div class="product-list">
+            <h3>Текущие продукты</h3>
+            {% if fridge %}
+                <table>
+                    <thead>
+                        <tr><th>Продукт</th><th>Количество (г)</th><th>Действия</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for pid, qty in fridge.items() %}
+                        <tr>
+                            <td>{{ products | selectattr('id', 'equalto', pid) | map(attribute='name') | first }}</td>
+                            <td>
+                                <form method="POST" action="/products" style="display:inline;">
+                                    <input type="hidden" name="action" value="update">
+                                    <input type="hidden" name="product_id" value="{{ pid }}">
+                                    <input type="number" name="quantity" value="{{ qty }}" min="0" step="10" style="width:70px;">
+                                    <button type="submit" class="btn-sm">Обновить</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form method="POST" action="/products" style="display:inline;">
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="product_id" value="{{ pid }}">
+                                    <button type="submit" class="btn-sm btn-danger" onclick="return confirm('Удалить продукт из холодильника?')">✖</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>Холодильник пуст. Добавьте продукты!</p>
+            {% endif %}
+        </div>
+
+        <div style="margin-top: 20px;">
+            <a href="{{ url_for('index') }}" class="btn" style="display:inline-block; width:auto; padding: 10px 30px;">← На главную</a>
+        </div>
+    </div>
+</body>
+</html>
