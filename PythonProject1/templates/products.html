@@ -1,84 +1,27 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Холодильник — Персональный диетолог</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>🧊 Холодильник</h1>
-            <div class="user-menu">
-                <span>{{ session.username or 'Пользователь' }}</span>
-                <a href="{{ url_for('index') }}">Главная</a>
-                <a href="{{ url_for('history') }}">История</a>
-                <a href="{{ url_for('logout') }}">Выйти</a>
-            </div>
-        </div>
+{% extends "base.html" %}
+{% set ingredients = ["Куриная грудка", "Куриное бедро", "Говядина", "Свинина", "Баранина", "Индейка", "Кролик", "Утка", "Перепелка", "Лосось", "Тунец", "Треска", "Минтай", "Скумбрия", "Креветки", "Кальмары", "Сардина", "Сельдь", "Гречка", "Рис белый", "Рис бурый", "Овсянка", "Перловка", "Пшено", "Ячневая крупа", "Киноа", "Макароны из твёрдых сортов", "Вермишель", "Кукурузная крупа", "Манная крупа", "Молоко 2.5%", "Молоко 3.2%", "Кефир 2.5%", "Творог 5%", "Творог 9%", "Сметана 15%", "Сметана 20%", "Сыр твердый", "Сыр плавленый", "Масло сливочное", "Йогурт натуральный", "Ряженка", "Картофель", "Морковь", "Свекла", "Лук репчатый", "Чеснок", "Капуста белокочанная", "Капуста краснокочанная", "Брокколи", "Цветная капуста", "Томаты", "Огурцы", "Перец сладкий", "Кабачок", "Баклажан", "Спаржа", "Зелёный горошек", "Шпинат", "Укроп", "Петрушка", "Яблоко", "Банан", "Апельсин", "Груша", "Персик", "Виноград", "Арбуз", "Дыня", "Клубника", "Малина", "Черника", "Лимон", "Ананас", "Грейпфрут", "Фасоль красная", "Фасоль белая", "Нут", "Чечевица", "Горох", "Соя", "Грецкий орех", "Миндаль", "Фундук", "Кешью", "Арахис", "Семена подсолнечника", "Льняное семя", "Кунжут", "Оливковое масло", "Подсолнечное масло", "Льняное масло", "Кунжутное масло", "Топленое масло", "Хлеб ржаной", "Хлеб пшеничный", "Хлеб цельнозерновой", "Лаваш", "Батон", "Яйца", "Яичный белок", "Яичный желток", "Тушенка", "Рыбные консервы (тунец)", "Оливки", "Маслины", "Зеленый чай", "Кофе черный", "Какао порошок"] %}
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="error" style="display:block;">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+{% block title %}Имеющиеся продукты{% endblock %}
 
-        <div class="input-section">
-            <h3>Добавить продукт</h3>
-            <form method="POST" action="/products" class="add-product">
-                <input type="hidden" name="action" value="add">
-                <input type="text" name="product_name" list="product-list" placeholder="Название продукта" required autocomplete="off">
-                <datalist id="product-list">
-                    {% for name in product_names %}
-                        <option value="{{ name }}">
-                    {% endfor %}
-                </datalist>
-                <input type="number" name="quantity" value="100" min="1" step="10" style="width: 80px;" required>
-                <span>г</span>
-                <button type="submit" class="btn-add">➕ Добавить</button>
-            </form>
+{% block content %}
+    <h1>Имеющиеся продукты</h1>
+    {% for item in products %}
+        <div class="panel">
+            <img src="{{ url_for('static', filename='images/types/meat.svg') }}" alt="meat" class="typeicon">
+            <p class="ctext">{{ item["product_name"] }}</p>
+            <p>{{ item["quantity"] }}g</p>
         </div>
-
-        <div class="product-list">
-            <h3>Текущие продукты</h3>
-            {% if fridge %}
-                <table>
-                    <thead>
-                        <tr><th>Продукт</th><th>Количество (г)</th><th>Действия</th></tr>
-                    </thead>
-                    <tbody>
-                        {% for pid, qty in fridge.items() %}
-                        <tr>
-                            <td>{{ products | selectattr('id', 'equalto', pid) | map(attribute='name') | first }}</td>
-                            <td>
-                                <form method="POST" action="/products" style="display:inline;">
-                                    <input type="hidden" name="action" value="update">
-                                    <input type="hidden" name="product_id" value="{{ pid }}">
-                                    <input type="number" name="quantity" value="{{ qty }}" min="0" step="10" style="width:70px;">
-                                    <button type="submit" class="btn-sm">Обновить</button>
-                                </form>
-                            </td>
-                            <td>
-                                <form method="POST" action="/products" style="display:inline;">
-                                    <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="product_id" value="{{ pid }}">
-                                    <button type="submit" class="btn-sm btn-danger" onclick="return confirm('Удалить продукт из холодильника?')">✖</button>
-                                </form>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            {% else %}
-                <p>Холодильник пуст. Добавьте продукты!</p>
-            {% endif %}
-        </div>
-
-        <div style="margin-top: 20px;">
-            <a href="{{ url_for('index') }}" class="btn" style="display:inline-block; width:auto; padding: 10px 30px;">← На главную</a>
-        </div>
-    </div>
-</body>
-</html>
+    {% endfor %}
+    <form method="POST" class="addform">
+        <input type="text" id="fridge-product-input" name="product" list="product-list" placeholder="Название продукта" autocomplete="off" class="field">
+        <datalist id="product-list">
+            {% for item in ingredients %}
+                <option value="{{ item }}"></option>
+            {% endfor %}
+        </datalist>
+        <input type="number" id="fridge-quantity-input" name="quantity" value="100" min="0" step="10" placeholder="Масса" class="field" required>
+        <button type="submit" name="action" value="add" class="field">
+            <img src="{{ url_for('static', filename='images/button/plus.svg') }}" alt="plus" class="typeicon">
+        </button>
+    </form>
+{% endblock %}

@@ -51,7 +51,6 @@
 </div>
 
 <script>
-    // ---------- Планирование ----------
     const planned = new Set();
     const planContainer = document.getElementById('planned-recipes');
     const planError = document.getElementById('plan-error');
@@ -118,7 +117,6 @@
                 resultDiv.innerHTML = '';
                 return;
             }
-            // Группировка по категориям
             const categories = { 'завтрак': [], 'обед': [], 'ужин': [], 'суп': [], 'другое': [] };
             data.menu.forEach(item => {
                 const cat = item.category || 'другое';

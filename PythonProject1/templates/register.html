@@ -1,30 +1,45 @@
 <!DOCTYPE html>
-<html>
-<head><title>Регистрация</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
-<body>
-    <div class="container" style="max-width:400px;">
-        <h2>Регистрация</h2>
-        {% if error %}<div class="error">{{ error }}</div>{% endif %}
-        <form method="POST">
-            <input type="text" name="username" placeholder="Имя пользователя" required><br>
-            <input type="password" name="password" placeholder="Пароль" required><br>
-            <input type="number" name="age" placeholder="Возраст" required><br>
-            <select name="gender" required>
-                <option value="male">Мужской</option>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация | GYD</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body class="container fullh">
+    <div class="centrer">
+        <form method="POST" class="loginform">
+            <h1>Регистрация</h1>
+            
+            {% if error %}
+                <div class="error-message">{{ error }}</div>
+            {% endif %}
+            
+            <input type="text" id="username" name="username" class="field" placeholder="Имя пользователя" required autocomplete="username">
+            <input type="password" id="password" name="password" class="field" placeholder="Пароль" required autocomplete="new-password">
+            <input type="number" id="age" name="age" class="field" placeholder="Возраст" required min="1">
+            
+            <select id="gender" name="gender" class="field" required>
+                <option value="male" selected>Мужской</option>
                 <option value="female">Женский</option>
-            </select><br>
-            <input type="number" step="0.1" name="weight" placeholder="Вес (кг)" required><br>
-            <input type="number" step="0.1" name="height" placeholder="Рост (см)" required><br>
-            <select name="activity" required>
-                <option value="sedentary">Сидячий</option>
-                <option value="light">Лёгкая активность</option>
-                <option value="moderate">Средняя</option>
-                <option value="active">Высокая</option>
-                <option value="extra">Экстремальная</option>
-            </select><br>
-            <button type="submit" class="btn">Зарегистрироваться</button>
+            </select>
+            
+            <input type="number" step="0.1" id="weight" name="weight" class="field" placeholder="Вес (кг)" required min="1">
+            <input type="number" id="height" name="height" class="field" placeholder="Рост (см)" required min="50">
+            
+            <select id="activity" name="activity" class="field" required>
+                <option value="sedentary" selected>Сидячий</option>
+                <option value="light">Легкая активность</option>
+                <option value="moderate">Средняя активность</option>
+                <option value="active">Высокая активность</option>
+            </select>
+
+            <button type="submit" class="field">Зарегистрироваться</button>
         </form>
-        <p>Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
     </div>
 </body>
 </html>

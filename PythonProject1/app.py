@@ -6,7 +6,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, g
 from datetime import datetime
 
 app = Flask(__name__)
-app.secret_key = 'your-secret-key-here'  # Замените на случайную строку
+app.secret_key = 'your-secret-key-here'  # Замените на свою секретную строку
 
 
 # ---------- Инициализация БД ----------
@@ -161,15 +161,14 @@ def init_db():
 
 
 def init_products_and_recipes():
-    """Заполняет базу начальными продуктами и рецептами, если пусто."""
+    """Заполняет начальными данными, если таблицы пусты."""
     conn = sqlite3.connect('diet.db')
     c = conn.cursor()
 
-    # ---------- Продукты (расширенный список) ----------
+    # Продукты (расширенный список)
     c.execute('SELECT COUNT(*) FROM products')
     if c.fetchone()[0] == 0:
         products = [
-            # Мясо, птица
             ("Куриная грудка", 165, 31, 3.6, 0),
             ("Куриное бедро", 180, 26, 8, 0),
             ("Говядина", 250, 26, 17, 0),
@@ -179,7 +178,6 @@ def init_products_and_recipes():
             ("Кролик", 156, 21, 8, 0),
             ("Утка", 308, 16, 28, 0),
             ("Перепелка", 134, 21, 5, 0),
-            # Рыба и морепродукты
             ("Лосось", 208, 22, 13, 0),
             ("Тунец", 130, 28, 1, 0),
             ("Треска", 82, 18, 0.7, 0),
@@ -189,7 +187,6 @@ def init_products_and_recipes():
             ("Кальмары", 92, 18, 0.3, 2),
             ("Сардина", 208, 24, 11, 0),
             ("Сельдь", 248, 17, 20, 0),
-            # Крупы, злаки, макароны
             ("Гречка", 343, 13, 3.4, 72),
             ("Рис белый", 344, 7, 0.6, 78),
             ("Рис бурый", 370, 7.5, 2.5, 77),
@@ -202,7 +199,6 @@ def init_products_and_recipes():
             ("Вермишель", 371, 11, 1, 75),
             ("Кукурузная крупа", 337, 8, 1.2, 75),
             ("Манная крупа", 328, 10, 1, 70),
-            # Молочные продукты
             ("Молоко 2.5%", 52, 2.8, 2.5, 4.7),
             ("Молоко 3.2%", 60, 3, 3.2, 4.8),
             ("Кефир 2.5%", 53, 2.8, 2.5, 4.1),
@@ -215,7 +211,6 @@ def init_products_and_recipes():
             ("Масло сливочное", 748, 0.5, 82.5, 0.8),
             ("Йогурт натуральный", 68, 5, 3.5, 4),
             ("Ряженка", 54, 2.8, 3.2, 4.2),
-            # Овощи, зелень
             ("Картофель", 77, 2, 0.1, 17),
             ("Морковь", 41, 0.9, 0.1, 10),
             ("Свекла", 43, 1.6, 0.1, 9.6),
@@ -235,7 +230,6 @@ def init_products_and_recipes():
             ("Шпинат", 23, 2.9, 0.4, 3.6),
             ("Укроп", 38, 2.5, 0.5, 6.3),
             ("Петрушка", 36, 3, 0.4, 6),
-            # Фрукты, ягоды
             ("Яблоко", 52, 0.3, 0.2, 14),
             ("Банан", 89, 1.1, 0.3, 23),
             ("Апельсин", 47, 0.9, 0.2, 11.8),
@@ -250,14 +244,12 @@ def init_products_and_recipes():
             ("Лимон", 29, 0.9, 0.1, 3),
             ("Ананас", 50, 0.5, 0.1, 13),
             ("Грейпфрут", 42, 0.8, 0.1, 10),
-            # Бобовые
             ("Фасоль красная", 337, 21, 1.5, 61),
             ("Фасоль белая", 333, 23, 0.7, 60),
             ("Нут", 364, 19, 6, 61),
             ("Чечевица", 352, 24, 1.5, 60),
             ("Горох", 298, 20, 1.2, 53),
             ("Соя", 446, 36, 20, 30),
-            # Орехи, семена
             ("Грецкий орех", 654, 15, 65, 14),
             ("Миндаль", 609, 21, 53, 22),
             ("Фундук", 628, 15, 61, 17),
@@ -266,35 +258,30 @@ def init_products_and_recipes():
             ("Семена подсолнечника", 584, 20, 51, 20),
             ("Льняное семя", 534, 18, 42, 29),
             ("Кунжут", 573, 18, 49, 23),
-            # Масла и жиры
             ("Оливковое масло", 884, 0, 100, 0),
             ("Подсолнечное масло", 884, 0, 100, 0),
             ("Льняное масло", 884, 0, 100, 0),
             ("Кунжутное масло", 884, 0, 100, 0),
             ("Топленое масло", 900, 0, 99, 0),
-            # Хлеб, выпечка
             ("Хлеб ржаной", 250, 8, 1, 48),
             ("Хлеб пшеничный", 265, 8, 1.5, 50),
             ("Хлеб цельнозерновой", 280, 10, 3, 52),
             ("Лаваш", 277, 9, 1.2, 56),
             ("Батон", 268, 7.5, 2, 52),
-            # Яйца
             ("Яйца", 155, 13, 11, 1.1),
             ("Яичный белок", 52, 11, 0, 0),
             ("Яичный желток", 322, 16, 26, 3.6),
-            # Консервы, полуфабрикаты
             ("Тушенка", 220, 15, 18, 0),
             ("Рыбные консервы (тунец)", 150, 20, 8, 0),
             ("Оливки", 145, 1, 15, 0),
             ("Маслины", 115, 0.8, 10, 6),
-            # Напитки
             ("Зеленый чай", 1, 0, 0, 0),
             ("Кофе черный", 1, 0, 0, 0),
             ("Какао порошок", 380, 24, 14, 58),
         ]
         c.executemany('INSERT INTO products (name, calories, protein, fat, carbs) VALUES (?,?,?,?,?)', products)
 
-    # ---------- Рецепты ----------
+    # Рецепты
     c.execute('SELECT COUNT(*) FROM recipes')
     if c.fetchone()[0] == 0:
         def get_product_id(name):
@@ -303,7 +290,6 @@ def init_products_and_recipes():
             return row[0] if row else None
 
         recipes_data = [
-            # Завтраки
             ("Овсяная каша", "завтрак", "Овсянка на молоке с маслом"),
             ("Яичница с помидорами", "завтрак", "Яичница с томатами и зеленью"),
             ("Омлет с сыром", "завтрак", "Омлет с твёрдым сыром"),
@@ -312,7 +298,6 @@ def init_products_and_recipes():
             ("Бутерброд с маслом", "завтрак", "Хлеб с маслом и чай"),
             ("Рисовая каша на молоке", "завтрак", "Рис с молоком и сахаром"),
             ("Запеканка творожная", "завтрак", "Творожная запеканка с изюмом"),
-            # Обеды
             ("Гречка с курицей", "обед", "Гречневая каша с куриной грудкой"),
             ("Рис с овощами", "обед", "Рис с морковью и луком, заправленный маслом"),
             ("Картофельное пюре с котлетой", "обед", "Пюре с куриной котлетой"),
@@ -321,7 +306,6 @@ def init_products_and_recipes():
             ("Гречка с грибами", "обед", "Гречка с шампиньонами и луком"),
             ("Плов с курицей", "обед", "Рис с курицей и морковью"),
             ("Картошка тушеная с мясом", "обед", "Картофель с говядиной и луком"),
-            # Ужины
             ("Картофельное пюре с котлетой", "ужин", "Пюре с куриной котлетой"),
             ("Запеченная рыба с овощами", "ужин", "Лосось с брокколи и морковью"),
             ("Гречка с печенью", "ужин", "Гречка с говяжьей печенью"),
@@ -330,7 +314,6 @@ def init_products_and_recipes():
             ("Куриное филе с рисом", "ужин", "Куриная грудка с рисом и соевым соусом"),
             ("Салат с тунцом", "ужин", "Салат с тунцом, яйцом, огурцом и зеленью"),
             ("Омлет с овощами", "ужин", "Омлет с помидорами, луком и перцем"),
-            # Супы
             ("Овощной суп", "суп", "Лёгкий суп с картофелем, морковью, луком и капустой"),
             ("Борщ", "суп", "Борщ со свеклой, капустой, картофелем и томатами"),
             ("Куриный суп", "суп", "Суп с курицей, картофелем и вермишелью"),
@@ -577,88 +560,169 @@ def products():
     user_id = session['user_id']
 
     if request.method == 'POST':
-        action = request.form.get('action')
-
-        if action == 'add':
-            product_name = request.form.get('product_name', '').strip()
-            quantity_str = request.form.get('quantity', '0')
+        is_json = request.is_json
+        if is_json:
+            data = request.get_json()
+            action = data.get('action')
+            product_name = data.get('product_name', '').strip()
             try:
-                quantity = float(quantity_str)
-            except ValueError:
+                quantity = float(data.get('quantity', 0))
+            except (TypeError, ValueError):
+                quantity = 0
+        else:
+            action = request.form.get('action')
+            product_name = request.form.get('product_name', '').strip()
+            try:
+                quantity = float(request.form.get('quantity', 0))
+            except (TypeError, ValueError):
                 quantity = 0
 
+        # Вспомогательная функция для ответа
+        def make_response(success=True, message=None, error=None, redirect_url=None):
+            if is_json:
+                if error:
+                    return jsonify({'error': error}), 400
+                return jsonify({'success': success, 'message': message})
+            else:
+                if error:
+                    flash(error, 'error')
+                elif message:
+                    flash(message, 'success')
+                return redirect(redirect_url or url_for('products'))
+
+        if action == 'add':
             if product_name and quantity > 0:
                 product = query_db('SELECT id FROM products WHERE LOWER(name) = LOWER(?)', (product_name,), one=True)
                 if product:
                     add_product_to_fridge(user_id, product['id'], quantity)
+                    return make_response(success=True, message='Продукт добавлен')
                 else:
-                    flash('Продукт не найден в базе.', 'error')
+                    return make_response(error='Продукт не найден в базе.')
             else:
-                flash('Введите корректное название и количество.', 'error')
+                return make_response(error='Введите корректное название и количество.')
 
         elif action == 'update':
-            product_id = request.form.get('product_id')
-            new_quantity = request.form.get('quantity', '0')
-            try:
-                new_quantity = float(new_quantity)
-            except ValueError:
-                new_quantity = 0
+            product_id = data.get('product_id') if is_json else request.form.get('product_id')
+            if not product_id and product_name:
+                prod = query_db('SELECT id FROM products WHERE LOWER(name) = LOWER(?)', (product_name,), one=True)
+                if prod:
+                    product_id = prod['id']
             if product_id:
-                update_fridge_quantity(user_id, int(product_id), new_quantity)
+                update_fridge_quantity(user_id, int(product_id), quantity)
+                return make_response(success=True, message='Количество обновлено')
+            else:
+                return make_response(error='Продукт не найден')
 
         elif action == 'delete':
-            product_id = request.form.get('product_id')
+            product_id = data.get('product_id') if is_json else request.form.get('product_id')
+            if not product_id and product_name:
+                prod = query_db('SELECT id FROM products WHERE LOWER(name) = LOWER(?)', (product_name,), one=True)
+                if prod:
+                    product_id = prod['id']
             if product_id:
                 update_fridge_quantity(user_id, int(product_id), 0)
+                return make_response(success=True, message='Продукт удалён')
+            else:
+                return make_response(error='Продукт не найден')
 
-        return redirect(url_for('products'))
+        else:
+            return make_response(error='Неизвестное действие')
 
-    # GET – показываем форму и список продуктов
-    all_products = query_db('SELECT * FROM products')
-    all_products = [dict(row) for row in all_products]
+    # GET – показываем страницу
+    products_db = query_db('SELECT * FROM products')
+    products_db = [dict(row) for row in products_db]
     fridge_items = get_user_fridge(user_id)
-    fridge_dict = {item['product_id']: item['quantity'] for item in fridge_items}
-    product_names = [p['name'] for p in all_products]
+
+    # Формируем all_products в нужном формате
+    all_products = []
+    for item in fridge_items:
+        all_products.append({
+            'product_name': item['name'],
+            'quantity': item['quantity']
+        })
+
+    product_names = [p['name'] for p in products_db]
+
+    # Если запрос от фронтенда ожидает JSON
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.args.get('format') == 'json':
+        return jsonify(all_products)
 
     return render_template('products.html',
-                           products=all_products,
-                           fridge=fridge_dict,
+                           products=products_db,
+                           all_products=all_products,
                            product_names=product_names)
-
-
 @app.route('/login', methods=['GET', 'POST'])
 def login():
+    # Если пользователь уже авторизован – перенаправляем на страницу продуктов (или главную)
+    if 'user_id' in session:
+        return redirect(url_for('index'))
+
     if request.method == 'POST':
-        username = request.form['username']
-        password = hashlib.md5(request.form['password'].encode()).hexdigest()
-        user = query_db('SELECT * FROM users WHERE username = ? AND password = ?', [username, password], one=True)
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '').strip()
+
+        if not username or not password:
+            return render_template('login.html', error='Заполните все поля')
+
+        hashed_password = hashlib.md5(password.encode()).hexdigest()
+
+        user = query_db(
+            'SELECT id, username FROM users WHERE username = ? AND password = ?',
+            [username, hashed_password],
+            one=True
+        )
+
         if user:
             session['user_id'] = user['id']
             session['username'] = user['username']
-            return redirect(url_for('index'))
+            return redirect(url_for('products'))
         else:
-            return render_template('login.html', error='Неверные имя пользователя или пароль')
-    return render_template('login.html')
+            return render_template('login.html', error='Неверный логин или пароль')
+
+    return render_template("login.html")
 
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
-        username = request.form['username']
-        password = hashlib.md5(request.form['password'].encode()).hexdigest()
-        age = int(request.form['age'])
-        gender = request.form['gender']
-        weight = float(request.form['weight'])
-        height = float(request.form['height'])
-        activity = request.form['activity']
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '').strip()
+        age = request.form.get('age', '').strip()
+        gender = request.form.get('gender', '').strip()
+        weight = request.form.get('weight', '').strip()
+        height = request.form.get('height', '').strip()
+        activity = request.form.get('activity', '').strip()
+
+        if not all([username, password, age, gender, weight, height, activity]):
+            return render_template('register.html', error='Заполните все поля')
+
+        try:
+            age = int(age)
+            weight = float(weight)
+            height = float(height)
+        except ValueError:
+            return render_template('register.html', error='Неверный формат числовых полей')
+
+        hashed_password = hashlib.md5(password.encode()).hexdigest()
+
+        # Проверка существования пользователя
+        existing_user = query_db('SELECT id FROM users WHERE username = ?', [username], one=True)
+        if existing_user:
+            return render_template('register.html', error='Пользователь с таким именем уже существует')
+
         try:
             execute_db(
-                'INSERT INTO users (username, password, age, gender, weight, height, activity) VALUES (?,?,?,?,?,?,?)',
-                [username, password, age, gender, weight, height, activity])
-            return redirect(url_for('login'))
+                '''INSERT INTO users
+                       (username, password, age, gender, weight, height, activity)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)''',
+                [username, hashed_password, age, gender, weight, height, activity]
+            )
         except sqlite3.IntegrityError:
-            return render_template('register.html', error='Пользователь с таким именем уже существует')
-    return render_template('register.html')
+            return render_template('register.html', error='Ошибка при создании пользователя')
+
+        return redirect(url_for('login'))
+
+    return render_template("register.html")
 
 
 @app.route('/logout')
@@ -676,7 +740,7 @@ def history():
     return render_template('history.html', records=records)
 
 
-# ---------- AJAX-эндпоинты (для планирования, если потребуется) ----------
+# ---------- AJAX-эндпоинты (для планирования) ----------
 @app.route('/add_fridge_product', methods=['POST'])
 def add_fridge_product():
     if 'user_id' not in session:
@@ -707,7 +771,6 @@ def set_fridge_product():
 def get_recipe_ingredients_ajax(recipe_id):
     ingredients = get_recipe_ingredients(recipe_id)
     return jsonify(ingredients)
-
 
 @app.route('/plan_day', methods=['POST'])
 def plan_day():
@@ -819,9 +882,8 @@ def confirm_day():
     execute_db(
         'INSERT INTO meal_history (user_id, date, total_calories, total_protein, total_fat, total_carbs, details) VALUES (?,?,?,?,?,?,?)',
         [user_id, datetime.now().isoformat(), total_nutrients['calories'], total_nutrients['protein'],
-         total_nutrients['fat'], total_nutrients['carbs'], details])
+                total_nutrients['fat'], total_nutrients['carbs'], details])
     return jsonify({'success': True, 'total': total_nutrients})
-
 
 if __name__ == '__main__':
     with app.app_context():
